@@ -10,7 +10,8 @@
 \else % XeTeX (tectonic): те же гарнитуры ParaType из системы
   \RequirePackage{fontspec}
   \RequirePackage[english,russian]{babel}
-  \setmainfont{PT Serif}\setsansfont{PT Sans}\setmonofont{PT Mono}
+  \setmainfont{PT Serif}\setsansfont{PT Sans}
+  \setmonofont{Menlo}[Scale=MatchLowercase] % в PT Mono нет ℕ, ∈, ˢ из кода Lean
 \fi
 \RequirePackage[a4paper,margin=24mm]{geometry}
 \RequirePackage{amsmath,amssymb,amsthm,booktabs,xcolor,listings}
