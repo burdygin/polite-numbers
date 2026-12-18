@@ -6,6 +6,7 @@
 ## Повторить
 
 ```bash
+git clone https://github.com/burdygin/polite-numbers && cd polite-numbers
 make test      # проверки функций, меньше секунды
 make run       # счёт до 10^6, около 2 с; числа статьи обновляются (текст статьи — для N = 10^6)
 make lean      # доказательства: проверка на сервере курса, около 8 с
