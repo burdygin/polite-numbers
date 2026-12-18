@@ -12,7 +12,9 @@ make lean      # доказательства: проверка на серве�
 make paper     # статья: paper/paper.pdf
 ```
 
-Нужны Python 3.9 или новее (сторонних пакетов нет), `make`, `curl`, для статьи — TeX с `latexmk`. Локальная проверка
+Нужны Python 3.9 или новее (сторонних пакетов нет), `make`, `curl`, для статьи — `tectonic` (XeTeX) и шрифты
+PT Serif, PT Sans и Menlo из macOS. Стиль курса `paper/ai4math.sty` дополнен веткой для XeTeX: в комплекте tectonic
+нет кириллических метрик для `fontenc` T2A; под pdfLaTeX стиль работает как в шаблоне (`latexmk -pdf paper.tex`). Локальная проверка
 Lean без сервера курса: проект с Lean 4.31.0 и Mathlib v4.31.0, затем `make lean-local LEAN_PROJECT=<папка проекта>`.
 
 ## Что где лежит
