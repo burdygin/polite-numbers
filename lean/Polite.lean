@@ -30,14 +30,6 @@ def runs (n : ℕ) : Finset (ℕ × ℕ) :=
 /-- Нечётные делители `n`. -/
 def oddDivisors (n : ℕ) : Finset ℕ := n.divisors.filter (fun d => Odd d)
 
-/-! ### Определения на малых числах -/
-
-example : runSum 2 3 = 9 := rfl
-example : runs 9 = {(9, 1), (4, 2), (2, 3)} := by decide +kernel
-example : oddDivisors 9 = {1, 3, 9} := by decide +kernel
-example : runs 8 = {(8, 1)} := by decide +kernel
-example : runs 15 = {(15, 1), (7, 2), (4, 3), (1, 5)} := by decide +kernel
-
 /-! ### Сумма подряд идущих чисел
 
 Формула лекции 6 `0 + 1 + … + (k - 1) = k (k - 1) / 2`, записанная без деления и вычитания. -/
@@ -281,6 +273,18 @@ theorem card_runs_even_length (n : ℕ) (hn : 1 ≤ n) :
     exact ofDiv_toDiv (mem_filter.mp (mem_coe.mp hp)).1
   · intro d hd
     exact toDiv_ofDiv (mem_filter.mp (mem_coe.mp hd)).1
+
+/-! ### Проверка определений на малых числах
+
+Lean проверяет доказательства, а то, что определения означают задуманное, проверяют примеры. -/
+
+example : runSum 2 3 = 9 := rfl                                  -- 9 = 2 + 3 + 4
+example : runs 9 = {(9, 1), (4, 2), (2, 3)} := by decide +kernel  -- полный перебор пар для 9
+example : oddDivisors 15 = {1, 3, 5, 15} := by decide +kernel
+example : (1, 5) ∈ runs 15 := mem_runs.mpr ⟨le_rfl, by norm_num, rfl⟩     -- 15 = 1 + 2 + 3 + 4 + 5
+example : (runs 8).card = 1 := by rw [card_runs 8 (by norm_num)]; decide +kernel  -- 8 — только 8
+example : ¬ ∃ a k, 1 ≤ a ∧ 2 ≤ k ∧ runSum a k = 1024 :=
+  fun h => (polite_iff 1024 (by norm_num)).mp h ⟨10, by norm_num⟩
 
 #print axioms card_runs
 #print axioms polite_iff
