@@ -1,10 +1,17 @@
 % ai4math.sty — оформление мини-статьи курса AI4Math
 \NeedsTeXFormat{LaTeX2e}
 \ProvidesPackage{ai4math}[2026/12/01]
-\RequirePackage[T2A]{fontenc}
-\RequirePackage[utf8]{inputenc}
-\RequirePackage[english,russian]{babel}
-\RequirePackage{paratype}
+\RequirePackage{iftex}
+\ifPDFTeX
+  \RequirePackage[T2A]{fontenc}
+  \RequirePackage[utf8]{inputenc}
+  \RequirePackage[english,russian]{babel}
+  \RequirePackage{paratype}
+\else % XeTeX (tectonic): те же гарнитуры ParaType из системы
+  \RequirePackage{fontspec}
+  \RequirePackage[english,russian]{babel}
+  \setmainfont{PT Serif}\setsansfont{PT Sans}\setmonofont{PT Mono}
+\fi
 \RequirePackage[a4paper,margin=24mm]{geometry}
 \RequirePackage{amsmath,amssymb,amsthm,booktabs,xcolor,listings}
 \RequirePackage[hidelinks,unicode]{hyperref}

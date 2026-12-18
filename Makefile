@@ -21,7 +21,7 @@ lean:                         # проверка доказательств на
 lean-local:                   # та же проверка локально: Lean 4.31.0, Mathlib v4.31.0
 	cd "$(LEAN_PROJECT)" && lake env lean "$(CURDIR)/lean/Polite.lean"
 
-paper:                        # сборка статьи
-	cd paper && latexmk -pdf -interaction=nonstopmode paper.tex
+paper:                        # сборка статьи: tectonic (XeTeX); при pdfLaTeX — latexmk -pdf paper.tex
+	cd paper && tectonic -X compile paper.tex
 
 .PHONY: all test run lean lean-local paper
