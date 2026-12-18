@@ -53,5 +53,6 @@ Lean без сервера курса: `make lean-local` — Lean 4.31.0 и Math
 | `paper/` | статья `paper.pdf`; числа приходят из `experiment/results.json` |
 | `REPRODUCIBILITY.md` | чек-лист курса с отметками |
 | `diary.md` | журнал |
+| `review/` | задание независимому ревьюеру и его отчёт с повтором; путь `../polite-numbers/` в них — корень репозитория |
 | `GLOSSARY.md` | обозначения |
 | `AGENTS.md` | договор с агентом |
