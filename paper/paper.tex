@@ -1,0 +1,40 @@
+\documentclass[11pt]{article}
+\usepackage{ai4math}
+\input{results}          % числа: experiment/to_tex.py
+
+\title{Название работы}
+\author{Имя Фамилия}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Что исследуется, что получено, чем проверено: 4--6 предложений, числа --- макросами из \texttt{results.tex}.
+\end{abstract}
+
+\section{Постановка}
+Определения, вопросы работы, условие верности результата (из \texttt{research/problem.md}).
+
+\section{Место среди известных результатов}
+Что известно и чем работа отличается. Каждая ссылка есть в \texttt{lit/lit.md}. \istochnik
+
+\section{Формальная часть}
+Определения и главные теоремы на Lean, идея доказательства словами. \porozhdeno{} \provereno{Lean 4, список аксиом}
+
+\section{Вычислительный опыт}
+Что считали, таблица, что из неё следует. Версия Python: \PythonVersion.
+
+\section{Ограничения}
+Условия, при которых вывод неверен или не переносится. Раздел пишется до результатов.
+
+\section{Воспроизводимость}
+Команда, которая повторяет работу; время запуска; метка git.
+
+\section*{Использование ИИ-ассистентов}
+Что предложено моделью, чем проверено, что написано автором.
+
+\begin{thebibliography}{9}
+\bibitem{one} Авторы. Название. Журнал, год. doi:\ldots
+\end{thebibliography}
+\end{document}

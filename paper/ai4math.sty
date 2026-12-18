@@ -1,0 +1,21 @@
+% ai4math.sty — оформление мини-статьи курса AI4Math
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{ai4math}[2026/12/01]
+\RequirePackage[T2A]{fontenc}
+\RequirePackage[utf8]{inputenc}
+\RequirePackage[english,russian]{babel}
+\RequirePackage{paratype}
+\RequirePackage[a4paper,margin=24mm]{geometry}
+\RequirePackage{amsmath,amssymb,amsthm,booktabs,xcolor,listings}
+\RequirePackage[hidelinks,unicode]{hyperref}
+\newtheorem{theorem}{Теорема}
+\newtheorem{definition}{Определение}
+% Пометки происхождения: кто написал и чем проверено
+\newcommand{\metka}[2]{{\footnotesize\sffamily\textcolor{#1}{[#2]}}}
+\newcommand{\napisano}{\metka{black!60}{написано}}
+\newcommand{\porozhdeno}[1][модель]{\metka{orange!80!black}{порождено: #1}}
+\newcommand{\istochnik}{\metka{blue!60!black}{источник}}
+\newcommand{\provereno}[1]{\metka{green!45!black}{проверено: #1}}
+\lstset{basicstyle=\ttfamily\footnotesize, frame=single, columns=fullflexible, keepspaces=true, breaklines=true,
+  literate={∃}{{$\exists$}}1 {ℕ}{{$\mathbb N$}}1 {∀}{{$\forall$}}1 {¬}{{$\neg$}}1 {∣}{{$\mid$}}1
+           {∧}{{$\wedge$}}1 {→}{{$\to$}}1 {≤}{{$\leq$}}1}
