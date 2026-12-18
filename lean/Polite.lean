@@ -280,9 +280,12 @@ Lean проверяет доказательства, а то, что опред
 
 example : runSum 2 3 = 9 := rfl                                  -- 9 = 2 + 3 + 4
 example : runs 9 = {(9, 1), (4, 2), (2, 3)} := by decide +kernel  -- полный перебор пар для 9
-example : oddDivisors 15 = {1, 3, 5, 15} := by decide +kernel
+example : runs 6 = {(6, 1), (1, 3)} := by decide +kernel          -- чётное составное: 6 = 1 + 2 + 3
+example : runs 8 = {(8, 1)} := by decide +kernel                  -- степень двойки: только 8
+example : oddDivisors 12 = {1, 3} := by decide +kernel            -- фильтр Odd отбрасывает 2, 4, 6, 12
+example : (runs 9).filter (fun p => Odd p.2) = {(9, 1), (2, 3)} := by decide +kernel  -- нечётные длины 1 и 3
 example : (1, 5) ∈ runs 15 := mem_runs.mpr ⟨le_rfl, by norm_num, rfl⟩     -- 15 = 1 + 2 + 3 + 4 + 5
-example : (runs 8).card = 1 := by rw [card_runs 8 (by norm_num)]; decide +kernel  -- 8 — только 8
+-- Следствие теоремы, а не проверка определения: у 1024 нет записи из двух и более слагаемых.
 example : ¬ ∃ a k, 1 ≤ a ∧ 2 ≤ k ∧ runSum a k = 1024 :=
   fun h => (polite_iff 1024 (by norm_num)).mp h ⟨10, by norm_num⟩
 

@@ -1,8 +1,6 @@
 # Повторить работу: make all
 PY ?= python3
 N  ?= 1000000
-# Lean-проект с Mathlib v4.31.0 для локальной проверки: make lean-local LEAN_PROJECT=<папка>
-LEAN_PROJECT ?=
 
 all: test run lean paper
 
@@ -13,15 +11,16 @@ run:                          # запуск и числа для статьи
 	$(PY) experiment/run.py $(N)
 	$(PY) experiment/to_tex.py
 
-lean:                         # проверка доказательств на сервере курса
+lean:                         # проверка доказательств на сервере курса: печатает ответ, падает при ошибке
 	$(PY) -c "import json; print(json.dumps({'lean_code': open('lean/Polite.lean', encoding='utf-8').read()}))" \
 	  | curl -s -X POST https://scilibai.ru/grag/check -H 'Content-Type: application/json' -d @- \
-	  | grep -q '"success": *true' && echo "Lean: принято"
+	  | tee /dev/stderr | grep -q '"success": *true' && echo && echo "Lean: принято"
 
-lean-local:                   # та же проверка локально: Lean 4.31.0, Mathlib v4.31.0
-	cd "$(LEAN_PROJECT)" && lake env lean "$(CURDIR)/lean/Polite.lean"
+lean-local:                   # локально: Lean 4.31.0 и Mathlib v4.31.0 по lean/lake-manifest.json (кэш Mathlib ~5 ГБ)
+	cd lean && lake exe cache get && lake env lean Polite.lean | tee axioms.log
+	! grep -q sorryAx lean/axioms.log
 
-paper:                        # сборка статьи: tectonic (XeTeX); при pdfLaTeX — latexmk -pdf paper.tex
+paper:                        # сборка статьи: tectonic (XeTeX); проверено на macOS
 	cd paper && tectonic -X compile paper.tex
 
 .PHONY: all test run lean lean-local paper

@@ -6,3 +6,6 @@ __pycache__/
 *.out
 *.synctex.gz
 .build.log
+lean/.lake/
+lean/axioms.log
+experiment/timings.json

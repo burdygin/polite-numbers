@@ -11,7 +11,8 @@
   \RequirePackage{fontspec}
   \RequirePackage[english,russian]{babel}
   \setmainfont{PT Serif}\setsansfont{PT Sans}
-  \setmonofont{Menlo}[Scale=MatchLowercase] % в PT Mono нет ℕ, ∈, ˢ из кода Lean
+  % в PT Mono нет ℕ, ∈, ˢ из кода Lean; Menlo есть в macOS, вне её — DejaVu Sans Mono (не проверялось)
+  \IfFontExistsTF{Menlo}{\setmonofont{Menlo}[Scale=MatchLowercase]}{\setmonofont{DejaVu Sans Mono}[Scale=MatchLowercase]}
 \fi
 \RequirePackage[a4paper,margin=24mm]{geometry}
 \RequirePackage{amsmath,amssymb,amsthm,booktabs,xcolor,listings}

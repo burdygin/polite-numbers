@@ -411,7 +411,5 @@
  ],
  "pong_3pow_oeis_iff_prime": true,
  "a038547_terms": 2000,
- "seconds_definition": 1.0,
- "seconds_divisors": 0.8,
  "python": "3.15.2"
 }

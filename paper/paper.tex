@@ -15,9 +15,9 @@
 Запись числа $n$ суммой подряд идущих натуральных чисел соответствует нечётному делителю $d$ числа $n$, а длина
 записи нечётна ровно при $d^2 < 2n$ (LeVeque, 1950; Понг, 2007). Эти факты и ответ на задачу листка~--- запись из
 двух и более слагаемых есть у всех чисел, кроме степеней двойки,~--- доказаны на Lean~4 без \texttt{sorry}.
-Счёт всех $n \le$~\LimitN{} двумя способами совпал между собой и с OEIS; среднее число записей отличается от
-формулы LeVeque на $\DiffTop$. Утверждение Понга, что наименьшее число с $s$ записями равно $3^{s-1}$, верно ровно
-при простом $s$.
+Счёт всех $n \le$~\LimitN{} двумя способами совпал для каждого $n$, а с OEIS~--- на всей длине b-файлов;
+среднее число записей отличается от формулы LeVeque на $\DiffTop$. Утверждение из препринта Понга, что наименьшее
+число с $s$ записями равно $3^{s-1}$, верно ровно при простом $s$ и $s = 1$.
 \end{abstract}
 
 \section{Постановка}
@@ -32,18 +32,20 @@ $n = a + (a+1) + \dots + (a+k-1)$; $k$~--- её \emph{длина}. Запись 
 Вопросы: (Т1)~сколько у $n$ записей; (Т2)~у каких $n$ есть запись длины $k \ge 2$; (Т3)~сколько записей
 каждой чётности. Счёт для $N = 10^3, \dots, 10^6$: записи каждой чётности, среднее число записей, наименьшее $n$
 с ровно $r$ записями длины $k \ge 2$. Результат верен, если Lean принимает файл без \texttt{sorryAx}, оба способа
-счёта совпадают для всех $n \le 10^6$, а с OEIS~--- на всей длине b-файлов, а отличие среднего от формулы LeVeque убывает с ростом $N$.
+счёта совпадают для всех $n \le 10^6$ и с OEIS на всей длине b-файлов, а отличие среднего от формулы LeVeque
+убывает с ростом $N$.
 Гипотезы и правила их отвержения записаны в \nolinkurl{research/problem.md} до первого запуска.
 
 \section{Место среди известных результатов}
 Т1 и асимптотика среднего~--- теоремы 1 и 2 у LeVeque~\cite{leveque}: у чисел $m \le n$ в среднем
-$\tfrac12 \log n + \tfrac12(2C + \log 2 - 1) + O(n^{-1/2})$ записей, $C$~--- постоянная Эйлера. Т3 и пример 45~--- у Понга~\cite{pong}. Последовательности
+$\tfrac12 \log n + \tfrac12(2C + \log 2 - 1) + O(n^{-1/2})$ записей, $C$~--- постоянная Эйлера, $\log$~---
+натуральный. Т3 и пример 45~--- у Понга~\cite{pong}. Последовательности
 OEIS~\cite{oeis}: A001227~--- число записей, A069283~--- записей длины $k \ge 2$, A038547~--- наименьшее число
-с ровно $m$ нечётными делителями. \istochnik{} В Mathlib v4.31.0 этих утверждений нет (поиск 17.12.2026); новое
+с ровно $m$ нечётными делителями. \istochnik{} В Mathlib v4.31.0 этих утверждений нет; новое
 в работе~--- доказательство на Lean~\cite{mathlib} и сверка счёта с литературой.
 
 \section{Формальная часть}
-Файл \texttt{lean/Polite.lean}, 294 строки; пары «утверждение~--- формулировка на Lean»~--- в таблице~1.
+Файл \texttt{lean/Polite.lean}; пары «утверждение~--- формулировка на Lean»~--- в таблице~1.
 
 \begin{table}[tb]
 \caption{Утверждения по-русски и на Lean}\label{tab:pairs}
@@ -53,33 +55,33 @@ OEIS~\cite{oeis}: A001227~--- число записей, A069283~--- запис�
 По-русски & Lean 4 \\
 \midrule
 Сумма $a + \dots + (a+k-1)$ & \texttt{def runSum (a k : ℕ) : ℕ := ∑ i ∈ range k, (a + i)} \\
-Записи $n$ (обе компоненты $\le n$) & \texttt{def runs (n : ℕ) := ((Icc 1 n) ×ˢ (Icc 1 n)).filter (fun p => runSum p.1 p.2 = n)} \\
-Нечётные делители $n$ & \texttt{def oddDivisors (n : ℕ) := n.divisors.filter (fun d => Odd d)} \\
+Записи $n$ ($1 \le a, k \le n$) & \texttt{def runs (n : ℕ) : Finset (ℕ × ℕ) := ((Icc 1 n) ×ˢ (Icc 1 n)).filter (fun p => runSum p.1 p.2 = n)} \\
+Нечётные делители $n$ & \texttt{def oddDivisors (n : ℕ) : Finset ℕ := n.divisors.filter (fun d => Odd d)} \\
 \addlinespace
-Т1: записей столько, сколько нечётных делителей & \texttt{theorem card\_runs (n : ℕ) (hn : 1 ≤ n) : (runs n).card = (oddDivisors n).card} \\
+Т1: при $n \ge 1$ записей столько, сколько нечётных делителей & \texttt{theorem card\_runs (n : ℕ) (hn : 1 ≤ n) : (runs n).card = (oddDivisors n).card} \\
 \addlinespace
-Т2: запись длины $\ge 2$ есть $\iff$ $n$ не степень двойки & \texttt{theorem polite\_iff (n : ℕ) (hn : 1 ≤ n) : (∃ a k, 1 ≤ a ∧ 2 ≤ k ∧ runSum a k = n) ↔ ¬ ∃ m, n = 2 \^{} m} \\
+Т2: при $n \ge 1$ запись длины $\ge 2$ есть $\iff$ $n \ne 2^m$ & \texttt{theorem polite\_iff (n : ℕ) (hn : 1 ≤ n) : (∃ a k, 1 ≤ a ∧ 2 ≤ k ∧ runSum a k = n) ↔ ¬ ∃ m, n = 2 \^{} m} \\
 \addlinespace
-Т3: записей нечётной длины столько, сколько нечётных $d \mid n$ с $d^2 < 2n$ & \texttt{theorem card\_runs\_odd\_length (n : ℕ) (hn : 1 ≤ n) : ((runs n).filter (fun p => Odd p.2)).card = ((oddDivisors n).filter (fun d => d * d < 2 * n)).card} \\
+Т3: при $n \ge 1$ записей нечётной длины столько, сколько нечётных $d \mid n$ с $d^2 < 2n$ & \texttt{theorem card\_runs\_odd\_length (n : ℕ) (hn : 1 ≤ n) : ((runs n).filter (fun p => Odd p.2)).card = ((oddDivisors n).filter (fun d => d * d < 2 * n)).card} \\
 \bottomrule
 \end{tabular}}
 \end{table}
 
-Для чётной длины~--- то же с $2n < d^2$ (\texttt{card\_runs\_even\_length}). Ограничение $a, k \le n$
+Для чётной длины (\texttt{¬ Odd p.2})~--- то же с $2n < d^2$ (\texttt{card\_runs\_even\_length}). Ограничение $a, k \le n$
 в \texttt{runs} ничего не теряет: так говорят \texttt{mem\_runs} и \texttt{le\_runSum}.
 
 \emph{Идея доказательства.} По индукции $2\,\mathrm{runSum}(a,k) + k = k(2a+k)$, откуда
-$k\,(2a+k-1) = 2n$. Сомножители разной чётности, и их сумма $2a + 2k - 1$ нечётна; нечётный из них~---
-делитель $d$ числа $n$ (\texttt{toDiv}). Обратно, по нечётному $d \mid n$ длина~--- меньшее из чисел $d$ и
+$k\,(2a+k-1) = 2n$. Сумма сомножителей $2a + 2k - 1$ нечётна, поэтому они разной
+чётности, и нечётный из них~--- делитель $d$ числа $n$ (\texttt{toDiv}). Обратно, по нечётному $d \mid n$ длина~--- меньшее из чисел $d$ и
 $2n/d$, а первое слагаемое находится из их разности (\texttt{ofDiv}). Отображения взаимно обратны,
-и Т1 следует из \texttt{Finset.card\_nbij'}. Длина нечётна, только если $d = k < 2a + k - 1 = 2n/d$, то есть
-$d^2 < 2n$; равенство $d^2 = 2n$ невозможно, так как $d^2$ нечётно,~--- отсюда Т3. Для Т2: у $2^m$
+и Т1 следует из \texttt{Finset.card\_nbij'}. При нечётной длине $d = k < 2a + k - 1 = 2n/d$, то есть
+$d^2 < 2n$, при чётной $d = 2a + k - 1 > k = 2n/d$, то есть $d^2 > 2n$,~--- отсюда Т3. Для Т2: у $2^m$
 единственный нечётный делитель~--- $1$, ему отвечает запись длины~1; если $n$ не степень двойки, у него есть
 нечётный делитель $d > 1$, и запись \texttt{ofDiv n d} имеет длину $k \ge 2$. \porozhdeno
 
-Что определения означают задуманное, проверяют примеры в конце файла: \texttt{runs 9 = \{(9,1), (4,2), (2,3)\}}
-полным перебором, \texttt{oddDivisors 15 = \{1,3,5,15\}}, у числа~8 одна запись, у 1024 нет записи длины
-$k \ge 2$. \provereno{Lean 4.31.0, Mathlib v4.31.0; аксиомы \texttt{propext}, \texttt{Classical.choice},
+Что определения означают задуманное, проверяют примеры в конце файла, все полным перебором:
+\texttt{runs 9 = \{(9,1), (4,2), (2,3)\}}, \texttt{runs 6 = \{(6,1), (1,3)\}}, \texttt{runs 8 = \{(8,1)\}},
+\texttt{oddDivisors 12 = \{1,3\}}; из записей числа~9 нечётную длину имеют $(9,1)$ и $(2,3)$. \provereno{Lean 4.31.0, Mathlib v4.31.0; аксиомы \texttt{propext}, \texttt{Classical.choice},
 \texttt{Quot.sound}; сервер курса}
 
 \section{Вычислительный опыт}
@@ -87,27 +89,29 @@ $k \ge 2$. \provereno{Lean 4.31.0, Mathlib v4.31.0; аксиомы \texttt{prope
 
 \section{Ограничения}
 Сверка с LeVeque не доказывает асимптотику и не различит ошибку в постоянной меньше остатка $O(N^{-1/2})$.
-Среднее посчитано в двойной точности, остальное~--- точные целые.
+Утверждения Понга сверены по препринту arXiv:math/0701149v1; было ли утверждение о $3^{s-1}$ исправлено в журнальной
+версии, мы не знаем.
 Т1--Т3 неверны, если разрешить ноль и отрицательные слагаемые. Доказательство проверено на Mathlib v4.31.0
 и на сервере курса, который версию не сообщает; на другой версии имена лемм могут измениться.
 
 \section{Воспроизводимость}
-\texttt{make all} повторяет всё: проверки, счёт до $10^6$ (\SecDef{} и \SecDiv~с), числа статьи, проверку Lean
-на сервере курса и сборку PDF. Python~\PythonVersion, Lean~4.31.0, Mathlib v4.31.0 (\texttt{fabf563a}),
-Tectonic~0.16.9; повтор в пустой папке~--- \nolinkurl{REPRODUCIBILITY.md}.
+\texttt{make all} повторяет проверки, счёт до $10^6$ (\SecDef{} и \SecDiv~с), числа статьи, проверку Lean на сервере
+курса и сборку PDF; \texttt{make lean-local} проверяет Lean без сервера по версиям, закреплённым в
+\nolinkurl{lean/}. Python~\PythonVersion, Lean~4.31.0, Mathlib \texttt{fabf563a}, Tectonic~0.16.9; чек-лист~---
+\nolinkurl{REPRODUCIBILITY.md}.
 
 \section*{Использование ИИ-ассистентов}
 \input{ai}
 
-{\small
+{\small\raggedright
 \begin{thebibliography}{9}\setlength{\itemsep}{0pt}
 \bibitem{leveque} LeVeque~W.\,J. On representations as a sum of consecutive integers // Canadian Journal of
   Mathematics. 1950. Vol.~2. P.~399--405. doi:10.4153/CJM-1950-036-3.
 \bibitem{pong} Pong~W.\,Y. Sums of consecutive integers // The College Mathematics Journal. 2007. Vol.~38,
-  no.~2. P.~119--123. doi:10.1080/07468342.2007.11922226.
+  no.~2. P.~119--123. doi:10.1080/07468342.2007.11922226. Прочитан препринт arXiv:math/0701149v1.
 \bibitem{oeis} The On-Line Encyclopedia of Integer Sequences: A001227, A069283, A038547.
   URL: \url{https://oeis.org} (дата обращения: 18.12.2026).
-\bibitem{mathlib} The mathlib Community. The Lean mathematical library // CPP 2020. ACM, 2020. P.~367--381.
+\bibitem{mathlib} The mathlib Community. The Lean mathematical library // CPP 2020. P.~367--381.
   doi:10.1145/3372885.3373824.
 \end{thebibliography}}
 \end{document}

@@ -79,6 +79,8 @@ RESULTS.write_text(json.dumps({
     "only_even_is_pong_form": only_even_is_pong_form,
     "pong_3pow_own": pong_3pow_own, "pong_3pow_fails_own": pong_3pow_fails_own,
     "pong_3pow_oeis_iff_prime": pong_3pow_oeis_iff_prime, "a038547_terms": len(a038547),
-    "seconds_definition": round(t_def, 1), "seconds_divisors": round(t_div, 1),
     "python": platform.python_version()}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+# время счёта зависит от машины — отдельно, чтобы results.json повторялся байт в байт
+(HERE / "timings.json").write_text(json.dumps({"seconds_definition": round(t_def, 1),
+                                               "seconds_divisors": round(t_div, 1)}) + "\n", encoding="utf-8")
 print("результат:", RESULTS, f"({time.time() - began:.0f} с)")
