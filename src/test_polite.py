@@ -2,6 +2,7 @@
 import pathlib
 import unittest
 
+import polite
 from polite import count_by_definition, count_by_divisors, read_bfile, run_sum, runs_of
 
 DATA = pathlib.Path(__file__).resolve().parent.parent / "data"
@@ -34,6 +35,16 @@ class Checks(unittest.TestCase):
             odd = [d for d in range(1, n + 1, 2) if n % d == 0]
             self.assertEqual(total[n], len(odd))
             self.assertEqual(small[n], sum(d * d < 2 * n for d in odd))
+
+    def test_primes(self):                            # простые до 50 выписаны вручную
+        is_prime = polite.primes_upto(50)
+        self.assertEqual([p for p in range(51) if is_prime[p]],
+                         [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47])
+
+    def test_pong_form(self):                         # 2^d * p с p > 2^(d+1); пример Понга — 2·5 = 10
+        is_prime = polite.primes_upto(100)
+        self.assertEqual([n for n in range(1, 41) if polite.pong_form(n, is_prime)],
+                         [3, 5, 7, 10, 11, 13, 14, 17, 19, 22, 23, 26, 29, 31, 34, 37, 38])
 
     def test_oeis_odd_divisors(self):                 # A001227: число нечётных делителей
         ref = read_bfile(DATA / "b001227.txt")

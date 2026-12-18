@@ -70,3 +70,22 @@ def read_bfile(path):
             if len(parts) == 2 and not line.startswith("#"):
                 values[int(parts[0])] = int(parts[1])
     return values
+
+
+def primes_upto(limit):
+    """Решето Эратосфена: bytearray, где is_prime[p] == 1 ровно для простых p <= limit."""
+    is_prime = bytearray([1]) * (limit + 1)
+    is_prime[0:2] = b"\x00\x00"
+    for p in range(2, int(limit ** 0.5) + 1):
+        if is_prime[p]:
+            is_prime[p * p::p] = bytearray(len(range(p * p, limit + 1, p)))
+    return is_prime
+
+
+def pong_form(n, is_prime):
+    """Вид 2^d * p, p — нечётное простое, p > 2^(d+1) (Понг, 2007, с. 4, п. 4)."""
+    d = 0
+    while n % 2 == 0:
+        n //= 2
+        d += 1
+    return n > 2 and bool(is_prime[n]) and n > 2 ** (d + 1)

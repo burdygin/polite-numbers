@@ -13,7 +13,7 @@ import time
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "src"))
-from polite import count_by_definition, count_by_divisors, read_bfile   # noqa: E402
+from polite import count_by_definition, count_by_divisors, pong_form, primes_upto, read_bfile   # noqa: E402
 
 LIMIT = int(sys.argv[1]) if len(sys.argv) > 1 else 10 ** 6
 EULER = 0.5772156649015329          # постоянная Эйлера
@@ -54,15 +54,31 @@ least_matches_oeis = all(a038547[r + 1] == n for r, n in least.items() if r + 1 
 # у каких r наименьшее число не попало в [1, N]: сравнить с OEIS
 missing = [r for r in range(max(least) + 1) if r not in least]
 
-# числа, у которых все записи из двух и более слагаемых чётной длины (Понг, с. 4)
+# Понг (2007), с. 4, п. 4: записей чётной длины не больше, чем нечётной (считая однослагаемую)
+even_le_odd = all(total[n] - odd[n] <= odd[n] for n in range(1, LIMIT + 1))
+# там же: если все записи из двух и более слагаемых чётной длины, такая запись одна,
+# и это ровно числа вида 2^d * p, p — нечётное простое, p > 2^(d+1)
 only_even = [n for n in range(1, LIMIT + 1) if total[n] > 1 and odd[n] == 1]
 only_even_one_record = all(total[n] == 2 for n in only_even)
+is_prime = primes_upto(LIMIT)
+only_even_is_pong_form = only_even == [n for n in range(1, LIMIT + 1) if pong_form(n, is_prime)]
+
+# Понг (2007), с. 4, п. 2: наименьшее число с ровно s записями равно 3^(s-1).
+# Свой счёт: s = r + 1, где r — записей из двух и более слагаемых; OEIS A038547 — дальше 10^6.
+pong_3pow_own = [{"s": r + 1, "least": n, "three_pow": 3 ** r} for r, n in least.items()]
+pong_3pow_fails_own = [row["s"] for row in pong_3pow_own if row["least"] != row["three_pow"]]
+s_prime = primes_upto(max(a038547))
+pong_3pow_oeis_iff_prime = all((a038547[s] == 3 ** (s - 1)) == (s == 1 or bool(s_prime[s])) for s in a038547)
 
 RESULTS = HERE / "results.json"
 RESULTS.write_text(json.dumps({
     "limit": LIMIT, "agree_total": agree_total, "agree_odd": agree_odd, "table": rows,
     "least": least, "least_matches_oeis": least_matches_oeis, "least_missing_r": missing,
+    "even_le_odd": even_le_odd,
     "only_even_first": only_even[:12], "only_even_one_record": only_even_one_record,
+    "only_even_is_pong_form": only_even_is_pong_form,
+    "pong_3pow_own": pong_3pow_own, "pong_3pow_fails_own": pong_3pow_fails_own,
+    "pong_3pow_oeis_iff_prime": pong_3pow_oeis_iff_prime, "a038547_terms": len(a038547),
     "seconds_definition": round(t_def, 1), "seconds_divisors": round(t_div, 1),
     "python": platform.python_version()}, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 print("результат:", RESULTS, f"({time.time() - began:.0f} с)")
