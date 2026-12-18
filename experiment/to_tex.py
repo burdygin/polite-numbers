@@ -9,15 +9,14 @@ import pathlib
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 R = json.loads((ROOT / "experiment" / "results.json").read_text(encoding="utf-8"))
-TIMINGS = ROOT / "experiment" / "timings.json"
-T = json.loads(TIMINGS.read_text(encoding="utf-8")) if TIMINGS.exists() else {}
 
 # Проверки, на которые опирается текст статьи
 for flag in ("agree_total", "agree_odd", "least_matches_oeis", "even_le_odd", "only_even_one_record",
              "only_even_is_pong_form", "pong_3pow_oeis_iff_prime"):
     assert R[flag], f"не выполнено: {flag}"
 assert all(r["impolite_are_powers_of_two"] for r in R["table"]), "не выполнено: impolite_are_powers_of_two"
-assert len(R["table"]) >= 3, "статье нужны N = 10^3 ... 10^5 и дальше: запустите run.py с N >= 100000"
+assert [r["N"] for r in R["table"]] == [10 ** 3, 10 ** 4, 10 ** 5, 10 ** 6], \
+    "текст статьи написан для N = 10^3, 10^4, 10^5, 10^6: запустите run.py без аргумента (N = 1000000)"
 
 
 def num(x):
@@ -103,6 +102,8 @@ g3b = max(steps) / min(steps) < 1.2
 # Критерий верности: отличие от LeVeque убывает с ростом N; и более слабая оценка
 absdiff = [abs(r["diff"]) for r in table]
 leveque_monotone = all(absdiff[i + 1] < absdiff[i] for i in range(len(absdiff) - 1))
+assert not leveque_monotone and absdiff[2] < absdiff[3], \
+    "статья говорит, что отличие от LeVeque при N = 10^5 меньше, чем при 10^6"
 scaled = max(abs(r["diff"]) * math.sqrt(r["N"]) for r in table)
 pong_fail_s = R["pong_3pow_fails_own"][0]
 pong_fail = next(row for row in R["pong_3pow_own"] if row["s"] == pong_fail_s)
@@ -110,8 +111,6 @@ pong_fail = next(row for row in R["pong_3pow_own"] if row["s"] == pong_fail_s)
 macros = {
     "PythonVersion": R["python"],
     "LimitN": f"${power(R['limit'])}$",
-    "SecDef": dec(T["seconds_definition"], 1) if T else "?",
-    "SecDiv": dec(T["seconds_divisors"], 1) if T else "?",
     "LeastTwo": num(least[2]), "LeastThree": num(least[3]), "LeastFour": num(least[4]),
     "LeastFive": num(least[5]), "LeastFiveFactored": factor(least[5]),
     "LeastFound": str(len(least)),
@@ -123,7 +122,6 @@ macros = {
     "EvenOverOdd": dec((top["polite_even"] / top["polite_odd"] - 1) * 100, 1),
     "StepMin": dec(min(steps), 4), "StepMax": dec(max(steps), 4),
     "HalfLnTen": dec(0.5 * math.log(10), 4),
-    "LeVequeMonotone": "да" if leveque_monotone else "нет",
     "DiffScaledMax": dec_up(scaled, 3),
     "PongFirstFailS": str(pong_fail_s), "PongFirstFailN": num(pong_fail["least"]),
     "PongFirstFailPow": num(pong_fail["three_pow"]),

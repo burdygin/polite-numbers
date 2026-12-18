@@ -17,8 +17,11 @@ lean:                         # проверка доказательств на
 	  | tee /dev/stderr | grep -q '"success": *true' && echo && echo "Lean: принято"
 
 lean-local:                   # локально: Lean 4.31.0 и Mathlib v4.31.0 по lean/lake-manifest.json (кэш Mathlib ~5 ГБ)
-	cd lean && lake exe cache get && lake env lean Polite.lean | tee axioms.log
+	cd lean && lake exe cache get
+	cd lean && lake env lean Polite.lean > axioms.log; s=$$?; cat axioms.log; exit $$s
+	test "$$(grep -c 'depends on axioms' lean/axioms.log)" -eq 4   # четыре строки #print axioms
 	! grep -q sorryAx lean/axioms.log
+	@echo "Lean: принято локально, sorryAx нет"
 
 paper:                        # сборка статьи: tectonic (XeTeX); проверено на macOS
 	cd paper && tectonic -X compile paper.tex
